@@ -55,10 +55,11 @@
    site-5cc664db9c-nxrpf   1/1     Running            0          2m34s   10.42.2.9   k3d-lab-agent-1    <none>           <none>
    site-fc576997-njr85     0/1     ImagePullBackOff   0          106s    10.42.1.8   k3d-lab-agent-0    <none>           <none>
    ```
+   Les trois réplicas opérationnels sont répartis sur les trois nœuds du cluster. On remarque également un quatrième Pod en ImagePullBackOff, correspondant à la tentative de mise à jour avec une image incorrecte. Les trois anciens Pods continuent de fonctionner.
 10. Avec l'image `nginx:9.99`, quel statut avait le pod ? Quelle commande vous a donné la cause ?
     >Le Pod passe par les statuts ErrImagePull, puis ImagePullBackOff.
    L'image ou le tag demandé n'étant pas disponible dans le registre, Kubernetes ne parvient pas à la télécharger.
-   La commande kubectl describe pod <nom-du-pod> permet d'identifier la cause exacte dans la section Events, notamment l'échec de récupération de l'image.
+   La commande `kubectl describe pod <nom-du-pod>` permet d'identifier la cause exacte dans la section Events.
 11. Pendant la panne, le site restait-il accessible ? Pourquoi ?
     >Oui, le site restait accessible grâce aux autres réplicas qui fonctionnaient toujours.
    Kubernetes utilise une stratégie de Rolling Update qui permet de remplacer progressivement les anciens Pods. Le nouveau Pod étant en erreur, les anciens Pods disponibles continuent de recevoir le trafic via le Service.
@@ -76,13 +77,14 @@
 ## Bonus (facultatif)
 
 14. Bonus réalisés et remarques :
-      Bonus A — Ingress : Mise en place d'un Ingress avec Traefik pour exposer le site via le port 8081. Le site reste accessible sans utiliser de port-forward directement vers un Pod.
 
-      Bonus B — Probes et ressources : Ajout d'une readinessProbe HTTP pour vérifier que nginx est prêt à recevoir du trafic. Configuration également des ressources CPU et mémoire avec des requests et des limits. Une probe pointant vers un chemin inexistant empêche le Pod d'être considéré comme prêt.
-
-      Bonus C — Maintenance d'un nœud : Utilisation de kubectl drain pour évacuer les Pods d'un Worker avant maintenance, puis de kubectl uncordon pour le rendre de nouveau disponible. Les Pods recréés ne reviennent pas automatiquement sur leur ancien nœud.
-
-      Bonus D — Namespaces : Création d'un namespace prod et déploiement d'une deuxième instance du site. Les ressources des namespaces default et prod sont séparées logiquement et peuvent avoir les mêmes noms.
+   > **Bonus A — Ingress :** Mise en place d'un Ingress avec Traefik pour exposer le site via le port 8081. Le site reste accessible sans utiliser de `port-forward` directement vers un Pod.
+   >
+   > **Bonus B — Probes et ressources :** Ajout d'une `readinessProbe` HTTP pour vérifier que nginx est prêt à recevoir du trafic. Configuration également des ressources CPU et mémoire avec des `requests` et des `limits`. Une probe pointant vers un chemin inexistant empêche le Pod d'être considéré comme prêt.
+   >
+   > **Bonus C — Maintenance d'un nœud :** Utilisation de `kubectl drain` pour évacuer les Pods d'un Worker avant maintenance, puis de `kubectl uncordon` pour le rendre de nouveau disponible. Les Pods recréés ne reviennent pas automatiquement sur leur ancien nœud.
+   >
+   > **Bonus D — Namespaces :** Création d'un namespace `prod` et déploiement d'une deuxième instance du site. Les ressources des namespaces `default` et `prod` sont séparées logiquement et peuvent avoir les mêmes noms.
 
 ---
 

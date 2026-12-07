@@ -198,3 +198,29 @@ kubectl port-forward -n prod svc/site 8082:80
 git add k8s/ RENDU.md
 git commit -m "Complete Kubernetes workshop and bonuses"
 git push
+
+
+
+git add k8s/ RENDU.md
+git commit -m "Complete Kubernetes workshop and bonuses"
+git push
+
+
+
+
+
+# Le Worker doit être de nouveau disponible
+kubectl get nodes
+
+# Le namespace prod doit contenir tes ressources
+kubectl get all -n prod
+kubectl get configmap -n prod
+
+
+
+
+
+git status
+git add k8s/ RENDU.md
+git commit -m "Complete Kubernetes workshop and bonuses"
+git push
